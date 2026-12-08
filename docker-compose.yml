@@ -1,0 +1,35 @@
+services:
+  web:
+    build: .
+    container_name: ips-web-panel
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./db:/app/db
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      - FLASK_SECRET_KEY=kurumsal-ips-gizli-anahtar-2026
+    command: gunicorn --chdir core -w 4 -b 0.0.0.0:5000 web_sunucu:app
+
+  syslog:
+    build: .
+    container_name: ips-syslog-sunucu
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./db:/app/db
+      - ./config.yaml:/app/config.yaml:ro
+    command: python core/syslog_sunucu.py
+
+  kesif:
+    build: .
+    container_name: ips-ag-kesif
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    volumes:
+      - ./db:/app/db
+      - ./config.yaml:/app/config.yaml:ro
+    command: python core/zamanlayici.py

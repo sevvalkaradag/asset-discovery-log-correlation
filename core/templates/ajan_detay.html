@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ kayit[2] }} - Cihaz Detayı</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body class="bg-light">
+    <div class="container-fluid px-4 mt-3">
+        <!-- Üst Bar -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <a href="/" class="btn btn-sm btn-outline-secondary me-2">← Panele Dön</a>
+                <span class="h4 fw-bold text-dark align-middle mb-0">💻 {{ kayit[2] }}</span>
+                <span class="badge bg-primary ms-2">{{ kayit[1] }}</span>
+                <span class="badge bg-dark font-monospace">{{ kayit[0] }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-muted small">Son Güncelleme: <strong>{{ kayit[13] }}</strong></span>
+                <span class="badge bg-dark py-2 px-3">👤 {{ kullanici }}</span>
+            </div>
+        </div>
+
+        <!-- Sol Menü + Sağ İçerik -->
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-dark text-white fw-bold">Varlık Bölümleri</div>
+                    <div class="list-group list-group-flush" id="glpiTabs" role="tablist">
+                        <a class="list-group-item list-group-item-action active fw-semibold" data-bs-toggle="list" href="#genel" role="tab">🖥️ Genel Bakış & Donanım</a>
+                        <a class="list-group-item list-group-item-action fw-semibold" data-bs-toggle="list" href="#diskler" role="tab">💾 Depolama & Diskler ({{ detay.get('diskler', [])|length }})</a>
+                        <a class="list-group-item list-group-item-action fw-semibold" data-bs-toggle="list" href="#ag" role="tab">🌐 Ağ Arayüzleri ({{ detay.get('ag_arayuzleri', [])|length }})</a>
+                        <a class="list-group-item list-group-item-action fw-semibold" data-bs-toggle="list" href="#yazilim" role="tab">📦 Kurulu Yazılımlar ({{ kayit[11] }})</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-9 mb-4">
+                <div class="tab-content">
+                    <!-- 1. GENEL BAKIŞ & DONANIM -->
+                    <div class="tab-pane fade show active" id="genel" role="tabpanel">
+                        <div class="card shadow-sm border-0 mb-3">
+                            <div class="card-header bg-white fw-bold">Sistem & BIOS Bilgileri</div>
+                            <div class="card-body">
+                                <div class="row g-3 small">
+                                    <div class="col-md-6"><strong>Hostname:</strong> {{ kayit[2] }}</div>
+                                    <div class="col-md-6"><strong>Üretici / Model:</strong> {{ detay.get('uretici', '-') }} / {{ detay.get('model', '-') }}</div>
+                                    <div class="col-md-6"><strong>Seri Numarası:</strong> <code>{{ kayit[10] }}</code></div>
+                                    <div class="col-md-6"><strong>BIOS Sürümü:</strong> {{ detay.get('bios_surum', '-') }}</div>
+                                    <div class="col-md-6"><strong>İşletim Sistemi:</strong> {{ detay.get('os_detay', kayit[3]) }}</div>
+                                    <div class="col-md-6"><strong>Çalışma Süresi (Uptime):</strong> {{ detay.get('uptime', '-') }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-white fw-bold">İşlemci ve Bellek Kullanımı</div>
+                            <div class="card-body small">
+                                <p class="mb-1"><strong>İşlemci (CPU):</strong> {{ kayit[4] }} ({{ detay.get('cpu_fiziksel', '-') }} Fiziksel / {{ kayit[5] }} Mantıksal Çekirdek)</p>
+                                <div class="progress mb-3" style="height: 20px;">
+                                    <div class="progress-bar bg-info text-dark fw-bold" style="width: {{ detay.get('cpu_kullanim_yuzde', 0) }}%;">
+                                        CPU: %{{ detay.get('cpu_kullanim_yuzde', 0) }}
+                                    </div>
+                                </div>
+
+                                <p class="mb-1">
+                                    <strong>Bellek (RAM):</strong> Toplam {{ kayit[6] }} GB |
+                                    Kullanılan: {{ detay.get('ram_kullanilan_gb', '-') }} GB |
+                                    Boş: {{ detay.get('ram_bos_gb', '-') }} GB
+                                </p>
+                                <div class="progress mb-3" style="height: 20px;">
+                                    <div class="progress-bar {% if kayit[7] > 85 %}bg-danger{% elif kayit[7] > 65 %}bg-warning text-dark{% else %}bg-success{% endif %} fw-bold" style="width: {{ kayit[7] }}%;">
+                                        RAM: %{{ kayit[7] }}
+                                    </div>
+                                </div>
+
+                                <p class="mb-1"><strong>Ana Disk (/):</strong> Toplam {{ kayit[8] }} GB</p>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-primary fw-bold" style="width: {{ kayit[9] }}%;">
+                                        Disk: %{{ kayit[9] }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. DEPOLAMA & DİSKLER -->
+                    <div class="tab-pane fade" id="diskler" role="tabpanel">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-white fw-bold">Bağlı Disk Bölümleri</div>
+                            <div class="card-body p-0">
+                                <table class="table table-striped mb-0 small align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Aygıt</th>
+                                            <th>Bağlama Noktası</th>
+                                            <th>Dosya Sistemi</th>
+                                            <th>Toplam</th>
+                                            <th>Kullanılan</th>
+                                            <th>Boş</th>
+                                            <th style="width: 180px;">Doluluk</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for d in detay.get('diskler', []) %}
+                                        <tr>
+                                            <td class="font-monospace">{{ d.cihaz }}</td>
+                                            <td class="font-monospace">{{ d.baglama_noktasi }}</td>
+                                            <td><span class="badge bg-secondary">{{ d.dosya_sistemi }}</span></td>
+                                            <td>{{ d.toplam_gb }} GB</td>
+                                            <td>{{ d.kullanilan_gb }} GB</td>
+                                            <td>{{ d.bos_gb }} GB</td>
+                                            <td>
+                                                <div class="progress" style="height: 16px;">
+                                                    <div class="progress-bar {% if d.yuzde > 85 %}bg-danger{% else %}bg-primary{% endif %}" style="width: {{ d.yuzde }}%;">%{{ d.yuzde }}</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% else %}
+                                        <tr><td colspan="7" class="text-center text-muted py-3">Disk detayı yok. Ajanı tekrar çalıştırın.</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. AĞ ARAYÜZLERİ -->
+                    <div class="tab-pane fade" id="ag" role="tabpanel">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-white fw-bold">Ağ Kartları ve IP Adresleri</div>
+                            <div class="card-body p-0">
+                                <table class="table table-striped mb-0 small align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Arayüz</th>
+                                            <th>IPv4 Adresi</th>
+                                            <th>Alt Ağ Maskesi</th>
+                                            <th>MAC Adresi</th>
+                                            <th>Hız</th>
+                                            <th>Durum</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for n in detay.get('ag_arayuzleri', []) %}
+                                        <tr>
+                                            <td class="fw-bold">{{ n.ad }}</td>
+                                            <td class="font-monospace">{{ n.ip }}</td>
+                                            <td class="font-monospace">{{ n.netmask }}</td>
+                                            <td class="font-monospace">{{ n.mac }}</td>
+                                            <td>{{ n.hiz_mbps }} Mbps</td>
+                                            <td>
+                                                {% if n.durum == 'UP' %}
+                                                    <span class="badge bg-success">UP</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">DOWN</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% else %}
+                                        <tr><td colspan="6" class="text-center text-muted py-3">Ağ arayüzü detayı yok. Ajanı tekrar çalıştırın.</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. KURULU YAZILIMLAR -->
+                    <div class="tab-pane fade" id="yazilim" role="tabpanel">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                <span>Kurulu Yazılım ve Paket Listesi ({{ detay.get('paketler', [])|length }})</span>
+                                <input type="text" id="paketArama" class="form-control form-control-sm" style="max-width: 280px;" placeholder="🔍 Paket ara (örn: python, docker)...">
+                            </div>
+                            <div class="card-body p-0" style="max-height: 520px; overflow-y: auto;">
+                                <table class="table table-striped table-hover mb-0 small" id="paketTablosu">
+                                    <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th>Paket / Yazılım Adı</th>
+                                            <th>Sürüm</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for p in detay.get('paketler', []) %}
+                                        <tr>
+                                            <td class="fw-semibold">{{ p.ad }}</td>
+                                            <td class="font-monospace text-muted">{{ p.surum }}</td>
+                                        </tr>
+                                        {% else %}
+                                        <tr><td colspan="2" class="text-center text-muted py-3">Paket listesi yok. Ajanı tekrar çalıştırın.</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('paketArama').addEventListener('keyup', function() {
+            var aranan = this.value.toLowerCase();
+            var satirlar = document.querySelectorAll('#paketTablosu tbody tr');
+            satirlar.forEach(function(satir) {
+                var metin = satir.textContent.toLowerCase();
+                satir.style.display = metin.includes(aranan) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

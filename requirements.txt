@@ -1,1 +1,6 @@
+flask
+werkzeug
 scapy
+pyyaml
+netmiko
+gunicorn

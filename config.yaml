@@ -1,0 +1,26 @@
+# Çalışma Modu: "lab" (Containerlab/Docker) veya "kurumsal" (Gerçek Switch SSH/Netmiko)
+mod: lab
+
+# Otomatik ağ tarama aralığı (saniye) - Örn: 300 = 5 dakika
+tarama_araligi_saniye: 300
+
+# Asla kapatılamayacak Trunk / Uplink / Sunucu portları (Whitelist)
+kritik_portlar:
+  - "switch1:eth1"
+  - "switch2:eth1"
+  - "core-sw1:GigabitEthernet0/1"
+
+# Kurumsal Modda bağlanılacak fiziksel switch envanteri
+# Desteklenen tipler: cisco_ios, aruba_os, huawei, hp_procurve, juniper_junos
+switchler:
+  core-sw1:
+    device_type: "cisco_ios"
+    host: "192.168.1.2"
+    username: "netadmin"
+    password: "SwitchPassword123!"
+    secret: "EnableSecret123!"
+  access-sw2:
+    device_type: "huawei"
+    host: "192.168.1.3"
+    username: "netadmin"
+    password: "SwitchPassword123!"

@@ -1,12 +1,16 @@
-# Sanal ortam ve PyCharm klasörleri
+# Sanal ortam ve Python önbelleği
 .venv/
-.idea/
+venv/
 __pycache__/
-
-# Python derleme dosyaları
 *.pyc
 
-# Yerel veritabanı dosyaları (Kişisel IP/MAC verileri internete açılmasın)
-*.sqlite
-*.sqlite3
+# Veritabanı ve geçici dosyalar
 db/*.sqlite
+db/*.db
+dist/
+build/
+*.spec
+
+# IDE ayarları
+.idea/
+.vscode/
